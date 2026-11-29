@@ -4,7 +4,7 @@ on: [push, pull_request]
 
 env:
   COURSE_KIT_URL: https://ros.lms.ci.nsu.ru/downloads/robotics-course-kit-v1.tar.gz
-  COURSE_KIT_SHA256: 8579e0afe96d76220735b6019cc38b1f3cac8c21e4aae8470785138a74a6c54a
+  COURSE_KIT_SHA256: 525e86f818ffed166e7f7b67cc87fdd3f3ea840d13aa90e76bde9fda0f3c9c5a
 
 jobs:
   test:
@@ -35,6 +35,18 @@ jobs:
           printf '%s  %s\n' "$COURSE_KIT_SHA256" course-kit.tar.gz | sha256sum -c -
           mkdir -p .course-kit
           tar -xzf course-kit.tar.gz -C .course-kit
-      - name: Check PR evidence
+      - name: Build PR05 course_bringup package
         shell: bash
-        run: python3 .course-kit/v1/tools/check_practice.py PR01 --submission .
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --symlink-install --packages-select course_bringup patrol
+          source install/setup.bash
+      - name: Run PR05 tests
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source install/setup.bash
+          python3 -m pytest src/course_bringup/test -v -p no:launchtesting
+      - name: Check PR05 evidence
+        shell: bash
+        run: python3 .course-kit/v1/tools/check_practice.py PR05 --submission .

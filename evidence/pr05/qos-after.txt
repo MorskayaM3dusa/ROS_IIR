@@ -1,0 +1,54 @@
+# ПР05 — QoS после исправления (best_effort издатель vs best_effort подписчик)
+
+Запуск:
+ros2 launch course_bringup patrol.launch.py namespace:=robot_a subscriber_reliability:=best_effort record:=false
+
+Лог launch (фрагмент):
+[pose_relay-3] [INFO] [1795960369.881155199] [robot_a.pose_relay]: pose_relay запущен: /turtle1/pose -> sensor_pose (best_effort)
+[qos_subscriber-4] [INFO] [1795960369.895752479] [robot_a.qos_subscriber]: qos_subscriber запущен: reliability=best_effort
+[patrol-2] [INFO] [1795960369.901835669] [robot_a.patrol]: Patrol запущен: linear_speed=0.5, turn_rate=0.3, publish_hz=10.0
+[qos_subscriber-4] [INFO] [1795960369.931365479] [robot_a.qos_subscriber]: Получено сообщение #1
+[qos_subscriber-4] [INFO] [1795960370.024243769] [robot_a.qos_subscriber]: Получено сообщение #2
+[qos_subscriber-4] [INFO] [1795960370.125219899] [robot_a.qos_subscriber]: Получено сообщение #3
+...
+
+Проверка (живой поток):
+timeout 3s ros2 topic echo /robot_a/sensor_pose --qos-reliability best_effort --once
+x: 6.759922981262207
+y: 8.34717845916748
+theta: 2.3183999061584473
+linear_velocity: 0.5
+angular_velocity: 0.30000001192092896
+---
+
+Запись MCAP:
+ros2 bag record -s mcap -o evidence/pr05/bag --topics /robot_a/sensor_pose
+# Записано 131 сообщений, остановлено через Ctrl+C
+
+ros2 bag info evidence/pr05/bag
+files:
+  - path: bag_0.mcap
+    storage_identifier: mcap
+    relative_path: bag_0.mcap
+    starting_time:
+      sec: 1795960523
+      nanosec: 69873486
+    duration:
+      sec: 15
+      nanosec: 100028380
+    message_count: 131
+    compression_format: ''
+    compression_mode: ''
+    topic_information:
+      - topic_metadata:
+          name: /robot_a/sensor_pose
+          type: turtlesim/msg/Pose
+          serialization_format: cdr
+          offered_qos_profiles: "- history: unknown\n  depth: 0\n  reliability: best_effort\n  durability: volatile\n"
+        message_count: 131
+version: 4
+
+Replay:
+ros2 bag play evidence/pr05/bag --qos-profile-overrides-path src/course_bringup/config/qos-overrides.yaml
+[INFO] [rosbag2_player]: Overriding QoS profile for topic /robot_a/sensor_pose
+# Сообщения из записи доставляются подписчику — replay_verified

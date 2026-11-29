@@ -1,0 +1,18 @@
+# ПР05 — QoS до исправления (best_effort издатель vs reliable подписчик)
+
+Запуск:
+ros2 launch course_bringup patrol.launch.py namespace:=robot_a subscriber_reliability:=reliable record:=false
+
+Лог launch (фрагмент):
+[qos_subscriber-4] [INFO] [1795960347.901446960] [robot_a.qos_subscriber]: qos_subscriber запущен: reliability=reliable
+[patrol-2] [INFO] [1795960348.012707650] [robot_a.patrol]: Patrol запущен: linear_speed=0.5, turn_rate=0.3, publish_hz=10.0
+[qos_subscriber-4] [WARN] [1795960348.091315192] [robot_a.qos_subscriber]: New publisher discovered on topic 'sensor_pose', offering incompatible QoS. No messages will be received from it. Last incompatible policy: RELIABILITY
+[pose_relay-3] [INFO] [1795960348.210523580] [robot_a.pose_relay]: pose_relay запущен: /turtle1/pose -> sensor_pose (best_effort)
+[pose_relay-3] [WARN] [1795960348.212194237] [robot_a.pose_relay]: New subscription discovered on topic 'sensor_pose', requesting incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY
+[pose_relay-3] [WARN] [1795960351.833862984] [robot_a.pose_relay]: New subscription discovered on topic 'sensor_pose', requesting incompatible QoS. No messages will be sent to it. Last incompatible policy: RELIABILITY
+
+Проверка:
+timeout 3s ros2 topic echo /robot_a/sensor_pose --qos-reliability reliable --once
+[WARN] [1795960351.861646131] [_ros2cli_2448]: New publisher discovered on topic '/robot_a/sensor_pose', offering incompatible QoS. No messages will be received from it. Last incompatible policy: RELIABILITY
+
+Итог: топик /robot_a/sensor_pose виден, но сообщений нет — несовместимый профиль QoS (best_effort издатель vs reliable подписчик).
