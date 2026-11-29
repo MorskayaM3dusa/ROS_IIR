@@ -1,0 +1,6 @@
+robot name is: ackermann_robot
+---------- Successfully Parsed XML ---------------
+root Link: base_link has 2 child(ren)
+    child(1):  camera_link
+        child(1):  lidar_link
+    child(2):  imu_link

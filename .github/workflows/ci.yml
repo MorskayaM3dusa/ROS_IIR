@@ -35,18 +35,18 @@ jobs:
           printf '%s  %s\n' "$COURSE_KIT_SHA256" course-kit.tar.gz | sha256sum -c -
           mkdir -p .course-kit
           tar -xzf course-kit.tar.gz -C .course-kit
-      - name: Build PR05 course_bringup package
+      - name: Build PR06 course_description package
         shell: bash
         run: |
           source /opt/ros/jazzy/setup.bash
-          colcon build --symlink-install --packages-select course_bringup patrol
+          colcon build --symlink-install --packages-select course_description
           source install/setup.bash
-      - name: Run PR05 tests
+      - name: Run PR06 tests
         shell: bash
         run: |
           source /opt/ros/jazzy/setup.bash
           source install/setup.bash
-          python3 -m pytest src/course_bringup/test -v -p no:launchtesting
-      - name: Check PR05 evidence
+          python3 -m pytest src/course_description/test -v -p no:launchtesting
+      - name: Check PR06 evidence
         shell: bash
-        run: python3 .course-kit/v1/tools/check_practice.py PR05 --submission .
+        run: python3 .course-kit/v1/tools/check_practice.py PR06 --submission .

@@ -7,3 +7,8 @@ log/
 *.log
 __pycache__/
 *.pyc
+build/
+install/
+log/
+frames_*.pdf
+frames_*.gv

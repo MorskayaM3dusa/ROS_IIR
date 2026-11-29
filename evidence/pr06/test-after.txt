@@ -1,0 +1,14 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.4.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /mnt/c/Work/3 kurs/robotic_1/src/course_description
+plugins: ament-copyright-0.17.5, ament-lint-0.17.5, ament-xmllint-0.17.5, launch-testing-3.4.11, ament-pep257-0.17.5, ament-flake8-0.17.5, launch-testing-ros-0.26.12, cov-4.1.0, colcon-core-0.21.2
+collecting ... collected 5 items
+
+src/course_description/test/test_vehicle.py::TestUrdfStructure::test_base_link_is_root PASSED [ 20%]
+src/course_description/test/test_vehicle.py::TestUrdfStructure::test_camera_parent PASSED [ 40%]
+src/course_description/test/test_vehicle.py::TestUrdfStructure::test_imu_parent PASSED [ 60%]
+src/course_description/test/test_vehicle.py::TestUrdfStructure::test_lidar_offset PASSED [ 80%]
+src/course_description/test/test_vehicle.py::TestUrdfStructure::test_lidar_parent PASSED [100%]
+
+============================== 5 passed in 1.16s ===============================

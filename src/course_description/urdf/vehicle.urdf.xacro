@@ -1,0 +1,144 @@
+<?xml version="1.0"?>
+<robot name="ackermann_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- =====================================================================
+       Параметры робота (единицы СИ: метры, килограммы, секунды)
+       Размеры взяты из course kit: models/course_ackermann/model.sdf
+       ===================================================================== -->
+  <xacro:property name="wheelbase" value="0.80"/>
+  <xacro:property name="track_width" value="0.62"/>
+  <xacro:property name="wheel_radius" value="0.12"/>
+  <xacro:property name="wheel_length" value="0.07"/>
+
+  <xacro:property name="chassis_length" value="1.05"/>
+  <xacro:property name="chassis_width" value="0.52"/>
+  <xacro:property name="chassis_height" value="0.22"/>
+  <xacro:property name="chassis_mass" value="12.0"/>
+  <xacro:property name="chassis_ixx" value="0.55"/>
+  <xacro:property name="chassis_iyy" value="1.10"/>
+  <xacro:property name="chassis_izz" value="1.40"/>
+
+  <xacro:property name="sensor_mass" value="0.033333333333"/>
+
+  <!-- Материалы для отображения -->
+  <material name="gray">
+    <color rgba="0.5 0.5 0.5 1.0"/>
+  </material>
+  <material name="blue">
+    <color rgba="0.0 0.0 1.0 1.0"/>
+  </material>
+  <material name="green">
+    <color rgba="0.0 1.0 0.0 1.0"/>
+  </material>
+
+  <!-- =====================================================================
+       base_link — корпус робота
+       ===================================================================== -->
+  <link name="base_link">
+    <visual>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+      </geometry>
+      <material name="gray"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="${chassis_mass}"/>
+      <inertia ixx="${chassis_ixx}" ixy="0.0" ixz="0.0" iyy="${chassis_iyy}" iyz="0.0" izz="${chassis_izz}"/>
+    </inertial>
+  </link>
+
+  <!-- =====================================================================
+       camera_link — камера
+       ===================================================================== -->
+  <link name="camera_link">
+    <visual>
+      <geometry>
+        <box size="0.1 0.1 0.1"/>
+      </geometry>
+      <material name="blue"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.1 0.1 0.1"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="${sensor_mass}"/>
+      <inertia ixx="0.000333333333" ixy="0.0" ixz="0.0" iyy="0.000333333333" iyz="0.0" izz="0.000333333333"/>
+    </inertial>
+  </link>
+
+  <!-- =====================================================================
+       lidar_link — лидар
+       ===================================================================== -->
+  <link name="lidar_link">
+    <visual>
+      <geometry>
+        <cylinder length="${wheel_length}" radius="${wheel_radius}"/>
+      </geometry>
+      <material name="green"/>
+    </visual>
+    <collision>
+      <geometry>
+        <cylinder length="${wheel_length}" radius="${wheel_radius}"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="${sensor_mass}"/>
+      <inertia ixx="0.000333333333" ixy="0.0" ixz="0.0" iyy="0.000333333333" iyz="0.0" izz="0.000333333333"/>
+    </inertial>
+  </link>
+
+  <!-- =====================================================================
+       imu_link — измерительная unités инерции
+       ===================================================================== -->
+  <link name="imu_link">
+    <visual>
+      <geometry>
+        <box size="0.1 0.1 0.05"/>
+      </geometry>
+      <material name="blue"/>
+    </visual>
+    <collision>
+      <geometry>
+        <box size="0.1 0.1 0.05"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="${sensor_mass}"/>
+      <inertia ixx="0.000333333334" ixy="0.0" ixz="0.0" iyy="0.000333333334" iyz="0.0" izz="0.000333333334"/>
+    </inertial>
+  </link>
+
+  <!-- =====================================================================
+       Соединения (fixed joints — статические преобразования tf2)
+       Размеры позиций взяты из SDF pose сенсоров
+       ===================================================================== -->
+
+  <!-- Камера: pose 0.28 0 0.38 -->
+  <joint name="base_to_camera" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="0.28 0.0 0.38" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Лидар: pose 0.28 0 0.38 -->
+  <joint name="base_to_lidar" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0.28 0.0 0.38" rpy="0 0 0"/>
+  </joint>
+
+  <!-- IMU: pose 0.28 0 0.38 -->
+  <joint name="base_to_imu" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0.28 0.0 0.38" rpy="0 0 0"/>
+  </joint>
+
+</robot>

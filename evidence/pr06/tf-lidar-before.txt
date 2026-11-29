@@ -1,0 +1,3 @@
+[INFO] [1795966005.188261129] [tf2_echo]: Waiting for transform base_link ->  lidar_link: Invalid frame ID "base_link" passed to canTransform argument target_frame - frame does not exist
+[INFO] [1795966007.063404461] [tf2_echo]: Waiting for transform base_link ->  lidar_link: Invalid frame ID "base_link" passed to canTransform argument target_frame - frame does not exist
+[INFO] [1795966007.391819452] [rclcpp]: signal_handler(SIGINT/SIGTERM)
