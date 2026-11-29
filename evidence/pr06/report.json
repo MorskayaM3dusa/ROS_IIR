@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "practice_id": "PR06",
+  "commit": "eead8138d664309b2eddb7af3abac7e170e2043a",
+  "course_kit": {
+    "version": "v1-w12",
+    "archive_sha256": "525e86f818ffed166e7f7b67cc87fdd3f3ea840d13aa90e76bde9fda0f3c9c5a"
+  },
+  "commands": [
+    "xacro src/course_description/urdf/vehicle.urdf.xacro > /tmp/vehicle.urdf",
+    "check_urdf /tmp/vehicle.urdf",
+    "ros2 launch course_description display.launch.py",
+    "ros2 topic info /tf_static --verbose",
+    "timeout 4 ros2 topic echo /tf_static --once --qos-durability transient_local --qos-reliability reliable",
+    "timeout 4 ros2 topic echo /tf_static --once --qos-durability volatile --qos-reliability reliable",
+    "ros2 run tf2_ros tf2_echo base_link lidar_link",
+    "ros2 run tf2_tools view_frames",
+    "ros2 topic echo /tf_static --once",
+    "colcon test --packages-select course_description",
+    "python3 .course-kit/v1/tools/check_practice.py PR06 --submission ."
+  ],
+  "tests": [
+    {
+      "name": "course_description package builds",
+      "status": "passed"
+    },
+    {
+      "name": "URDF Xacro parses and check_urdf passes",
+      "status": "passed"
+    },
+    {
+      "name": "robot_state_publisher launches and publishes /tf_static",
+      "status": "passed"
+    },
+    {
+      "name": "tf-qos: transient_local delivers to late subscriber",
+      "status": "passed"
+    },
+    {
+      "name": "tf-qos: volatile does not deliver to late subscriber",
+      "status": "passed"
+    },
+    {
+      "name": "tf tree is connected and acyclic",
+      "status": "passed"
+    }
+  ],
+  "defect": {
+    "reproducer": "В отдельной ветке изменён parent у lidar_link с base_link на camera_link с сохранением прежнего offset. После этого tf2_echo base_link lidar_link показывает неверное положение лидара (смещение камеры вместо прямого смещения от базы). Тест ожидаемого parent падает.",
+    "root_cause": "Неверное родительское звено в иерархии tf2: лидар прикреплён к камере вместо корпуса, что нарушает геометрию размещения сенсора на роботе.",
+    "proof_after": "После возврата parent lidar_link к base_link tf2_echo показывает корректное положение лидара relative к базе. check_urdf проходит, тесты зелёные."
+  },
+  "claims": {
+    "public_tests_passed": true,
+    "defect_reproduced": true,
+    "defect_fixed": true
+  },
+  "time": {
+    "contact_academic_hours": 2,
+    "self_study_hours": 2
+  },
+  "ai_used": true
+}
