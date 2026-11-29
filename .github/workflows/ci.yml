@@ -27,7 +27,7 @@ jobs:
           fetch-depth: 0
       - name: Validate environment JSON
         shell: bash
-        run: python3 -m json.tool evidence/pr01/environment.json > /dev/null
+        run: python3 -m json.tool evidence/pr05/environment.json > /dev/null
       - name: Download course kit
         shell: bash
         run: |
