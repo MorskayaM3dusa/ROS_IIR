@@ -181,3 +181,60 @@ ros2 bag play evidence/pr05/bag \
 ├── AI_USAGE.md           # Декларация использования ИИ
 └── README.md
 ```
+
+### ПР06. Модель робота, tf2 и QoS преобразований
+
+### Описание
+
+Создание параметризованной модели Ackermann-робота в формате URDF/Xacro (пакет course_description) на основе габаритов из SDF-модели. Корпус, камера, лидар и IMU связываются в единое дерево tf2 через фиксированные сочленения (robot_state_publisher, топик /tf_static). Проводится эксперимент с QoS-профилями: демонстрируется, что transient_local позволяет позднему подписчику получить статические преобразования, а volatile — нет. Также воспроизводится и исправляется дефект структуры дерева (неверный parent у лидара).
+
+### Запуск ПР06
+
+```bash
+
+source /opt/ros/jazzy/setup.bash
+cd "$(git rev-parse --show-toplevel)"
+source install/setup.bash
+
+# Сборка пакета описания
+colcon build --symlink-install --packages-select course_description
+
+# Развертывание Xacro и проверка структуры URDF
+xacro src/course_description/urdf/vehicle.urdf.xacro > /tmp/vehicle.urdf
+check_urdf /tmp/vehicle.urdf
+
+# Запуск robot_state_publisher (и RViz, если настроено)
+ros2 launch course_description display.launch.py
+
+# Проверка дерева tf2 и QoS в отдельном терминале
+ros2 run tf2_ros tf2_echo base_link lidar_link
+ros2 topic info /tf_static --verbose
+timeout 4 ros2 topic echo /tf_static --once \
+  --qos-durability transient_local --qos-reliability reliable
+timeout 4 ros2 topic echo /tf_static --once \
+  --qos-durability volatile --qos-reliability reliable
+
+# Запуск тестов
+colcon test --packages-select course_description
+```
+### Результаты ПР06
+
+- Пакет course_description в src/course_description/
+
+- URDF/Xacro модель: src/course_description/urdf/vehicle.urdf.xacro
+
+- Launch-файл: src/course_description/launch/display.launch.py
+
+- Тесты структуры URDF: src/course_description/test/test_vehicle.py
+
+- QoS-профиль /tf_static: evidence/pr06/tf-qos.txt
+
+- Проверка структуры и tf2: evidence/pr06/model-check.txt
+
+- Дерево связей: evidence/pr06/frames.md
+
+- Доказательства дефекта: evidence/pr06/tf-lidar-broken.txt, evidence/pr06/test-broken.txt, evidence/pr06/check-urdf-broken.txt
+
+- Доказательства исправления: evidence/pr06/tf-lidar-after.txt, evidence/pr06/test-after.txt
+
+- Отчёт в evidence/pr06/report.json
